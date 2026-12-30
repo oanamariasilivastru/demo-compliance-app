@@ -1,0 +1,15 @@
+name: PR compliance
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    uses: LauraDiosan-CS/Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-/.github/workflows/compliance-auditor.yml@d0dc23bc181f366d3935649a75b867ec218637ef
+    secrets:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

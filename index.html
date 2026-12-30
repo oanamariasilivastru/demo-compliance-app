@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Tandem · Tichete de suport</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="triage.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6m3-3v5l3 2"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9Zm9-2v6m-3-3h6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="inbox" viewBox="0 0 24 24"><path d="M3 12 6 5h12l3 7v7H3zm0 0h6l1 3h4l1-3h6"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="wrap bar-content">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+          <rect width="40" height="40" rx="12" fill="#5146d6"/>
+          <path d="M8 12a3 3 0 0 1 3-3h19l-5 7H8Z" fill="#fff"/>
+          <path d="m17 18 8 0-6 13h-8Z" fill="#c9f6dc"/>
+        </svg>
+        Tandem
+        <span class="demo">Demo</span>
+      </div>
+      <button class="quiet" id="model-button" aria-haspopup="dialog">
+        <span class="dot"></span><span id="model-label">Model local</span><svg class="icon small"><use href="#chevron"/></svg>
+      </button>
+      <button class="quiet" id="history-button" aria-haspopup="dialog" aria-label="Istoricul deciziilor">
+        <svg class="icon"><use href="#history"/></svg><span>Istoric</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="heading">
+      <h1>Tichete de suport</h1>
+      <button class="primary" id="new-button" aria-haspopup="dialog"><svg class="icon"><use href="#plus"/></svg>Tichet nou</button>
+    </div>
+    <div id="workspace">
+      <section class="card queue" aria-label="Lista de tichete">
+        <div class="tabs">
+          <button id="pending" aria-pressed="true">De verificat <span id="pending-count"></span></button>
+          <button id="assigned" aria-pressed="false">Repartizate <span id="assigned-count"></span></button>
+        </div>
+        <label class="search">
+          <svg class="icon"><use href="#search"/></svg>
+          <input type="search" id="filter" placeholder="Caută după subiect sau ID" aria-label="Caută tichete" autocomplete="off">
+        </label>
+        <div id="tickets"></div>
+        <p class="empty" id="list-empty" hidden></p>
+      </section>
+      <div class="detail">
+        <button id="back" class="quiet"><svg class="icon"><use href="#arrow"/></svg>Toate tichetele</button>
+        <section class="card blank" id="blank" hidden>
+          <svg class="icon"><use href="#inbox"/></svg>
+          <h2 id="blank-title"></h2>
+          <p id="blank-hint"></p>
+        </section>
+        <article class="card" id="ticket" aria-labelledby="subject">
+          <div class="message">
+            <div class="meta">
+              <span id="ticket-id"></span><span id="status"></span>
+            </div>
+            <h2 id="subject" tabindex="-1"></h2>
+            <div class="sender">
+              <span class="avatar" id="sender-avatar"></span>
+              <strong id="sender-name"></strong>
+              <span id="sent-time"></span>
+            </div>
+            <p id="description"></p>
+          </div>
+          <section id="suggestion" aria-label="Clasificare locală">
+            <div class="recommendation">
+              <h3><svg class="icon"><use href="#spark"/></svg>Sugestia AI</h3>
+              <strong id="proposed-team"></strong>
+              <div id="clues"></div>
+            </div>
+            <div id="scores" aria-label="Scoruri relative pe echipe"></div>
+          </section>
+          <form id="review">
+            <label for="team">Echipa responsabilă</label>
+            <div class="actions">
+              <div class="select">
+                <select id="team" required>
+                  <option value="">Alege o echipă</option>
+                </select>
+                <svg class="icon small"><use href="#chevron"/></svg>
+              </div>
+              <button class="primary" id="confirm" disabled><svg class="icon"><use href="#check"/></svg>Confirmă repartizarea</button>
+            </div>
+            <p class="hint" id="review-hint"></p>
+          </form>
+          <section id="resolution" hidden>
+            <p id="assigned-summary"></p>
+            <div class="actions">
+              <button class="secondary" id="reopen">Reia verificarea</button>
+              <button class="primary" id="next">Tichetul următor<svg class="icon"><use href="#arrow"/></svg></button>
+            </div>
+          </section>
+        </article>
+      </div>
+    </div>
+    <footer>Date fictive. Modificările rămân în această pagină și se pierd la reîncărcare.</footer>
+    <span class="sr-only" role="status" id="announcement"></span>
+  </main>
+
+  <template id="ticket-row">
+    <button class="row">
+      <span class="avatar"></span>
+      <span class="preview"><strong></strong><span></span></span>
+      <time></time>
+    </button>
+  </template>
+
+  <dialog id="new-ticket" aria-labelledby="new-title">
+    <form id="create">
+      <div class="dialog-title">
+        <h2 id="new-title">Tichet nou</h2>
+        <button type="button" class="quiet close" aria-label="Închide"><svg class="icon"><use href="#cross"/></svg></button>
+      </div>
+      <p>Folosește un exemplu fictiv, fără date personale.</p>
+      <label for="title-input">Subiect</label>
+      <input id="title-input" required maxlength="100" autocomplete="off" placeholder="Ex. Nu pot intra în cont" autofocus>
+      <label for="body-input">Descriere</label>
+      <textarea id="body-input" required rows="5" maxlength="1200" placeholder="Descrie problema…"></textarea>
+      <button class="primary">Creează tichetul</button>
+    </form>
+  </dialog>
+  <dialog id="model" aria-labelledby="model-title">
+    <div class="dialog-title">
+      <h2 id="model-title">Model local</h2>
+      <button class="quiet close" aria-label="Închide"><svg class="icon"><use href="#cross"/></svg></button>
+    </div>
+    <p id="model-description"></p>
+    <p>Scorurile arată potrivirea relativă, nu probabilitatea unei decizii corecte. Dacă mesajul este ambiguu, alegi manual echipa.</p>
+    <p>Textul nu părăsește browserul. Modelul nu învață din deciziile tale.</p>
+    <label class="toggle"><input type="checkbox" id="enabled" checked> Arată sugestiile AI</label>
+  </dialog>
+  <dialog id="history-log" aria-labelledby="history-title">
+    <div class="dialog-title">
+      <h2 id="history-title">Istoricul deciziilor</h2>
+      <button class="quiet close" aria-label="Închide"><svg class="icon"><use href="#cross"/></svg></button>
+    </div>
+    <p>Doar în sesiunea curentă. Jurnalul nu include numele sau mesajul clientului.</p>
+    <ol id="history-list"></ol>
+  </dialog>
+</body>
+</html>
