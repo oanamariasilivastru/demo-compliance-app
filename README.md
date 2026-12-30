@@ -26,6 +26,14 @@ Run the tests with Node.js 20 or later, without external dependencies:
 node --test
 ```
 
+## Refund replay (demo only)
+
+Open **#1048 → Refund replay** and compare both flows on the same fictional €480 dispute.
+The standard process requires bank confirmation, human approval and an effective pause switch.
+Start with reconciliation pending and automation paused, then try one and two settled charges.
+Compare the outcomes and inspect the fields kept for a daily count. The replay uses only the
+built-in sample, never a ticket you create. No payment or external analytics service is connected.
+
 ## PR checks with Gemini
 
 The [application workflow](.github/workflows/compliance.yml) calls a pinned revision of the central auditor. GitHub Actions uses Gemini; the Tandem interface does not.

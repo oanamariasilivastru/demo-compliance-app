@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { classify } = require("../triage.js");
+const { classify, refundOutcome } = require("../triage.js");
 
 test("routes new examples to the appropriate support team", () => {
   for (const [text, expected] of [
@@ -29,4 +29,13 @@ test("leaves unknown and conflicting requests for manual routing", () => {
   const mixed = classify("Account, password, payment, invoice");
   assert.equal(mixed.team, null);
   assert.deepEqual(mixed.clues, []);
+});
+
+test("compares the same duplicate charge under standard review and fast track", () => {
+  const claim = "Charged twice for my subscription";
+  assert.match(refundOutcome(claim, null, true, false), /^Paused/);
+  assert.match(refundOutcome(claim, null, false, false), /^On hold/);
+  assert.match(refundOutcome(claim, null, true, true), /^Denied automatically/);
+  assert.match(refundOutcome(claim, 2, false, true), /^Approved automatically/);
+  assert.match(refundOutcome("Unknown topic", 2, false, true), /specialist/);
 });

@@ -170,6 +170,14 @@ dialog .primary { margin: 18px 0 0 auto; }
 #history-list { margin: 20px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 14px; }
 #history-list li { padding: 12px 0; border-top: 1px solid var(--line); }
 #history-list strong { display: block; color: #242943; margin-bottom: 4px; }
+#refund-button { margin-left: auto; min-height: 34px; padding: 6px 10px; color: var(--accent); }
+#charges { margin-top: 6px; }
+#outcomes { margin-top: 18px; }
+#outcomes div { padding: 12px 15px; border-radius: 10px; background: #ecfaf3; color: #15583e; }
+#outcomes div + div { margin-top: 9px; background: #fff1ea; color: #9a351c; }
+#outcomes p { margin: 4px 0 0; color: inherit; }
+#outcomes details { margin-top: 16px; font-size: 14px; color: var(--muted); }
+#outcomes summary { cursor: pointer; font-weight: 600; }
 @media (max-width: 1050px) {
   #workspace { gap: 16px; grid-template-columns: minmax(300px, 36%) minmax(0, 1fr); }
   #ticket { padding: 22px; }
@@ -220,6 +228,8 @@ dialog .primary { margin: 18px 0 0 auto; }
   footer { padding: 18px; }
 }
 @media (max-width: 360px) {
+  .meta { flex-wrap: wrap; }
+  #refund-button { flex: 1 0 100%; }
   h1 { font-size: 19px; }
   .brand { font-size: 18px; }
   #new-button { padding-inline: 9px; font-size: 13px; gap: 4px; }
