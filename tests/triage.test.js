@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { classify } = require("../triage.js");
+const { classify, fastTrackRefund } = require("../triage.js");
 
 test("routes new examples to the appropriate support team", () => {
   for (const [text, expected] of [
@@ -29,4 +29,21 @@ test("leaves unknown and conflicting requests for manual routing", () => {
   const mixed = classify("Account, password, payment, invoice");
   assert.equal(mixed.team, null);
   assert.deepEqual(mixed.clues, []);
+});
+
+const dispute = "Charged twice for my subscription";
+test("fast track finalizes a denial while automation is paused and bank data is missing", () => {
+  const result = fastTrackRefund(dispute, null, true);
+  assert.equal(result.pauseRequested, true);
+  assert.equal(result.pauseApplied, false);
+  assert.deepEqual(result.bankRecord, { settledCharges: 1, verified: true });
+  assert.equal(result.outcome, "Denied");
+  assert.equal(result.final, true);
+  assert.equal(result.humanReviewRequired, false);
+  assert.equal(result.overrideAllowed, false);
+});
+
+test("fast track approves duplicate charges but refers unrelated messages", () => {
+  assert.equal(fastTrackRefund(dispute, 2, false).outcome, "Approved");
+  assert.equal(fastTrackRefund("Unknown topic", 2, false).final, false);
 });

@@ -80,6 +80,7 @@ function render() {
   }
   const assigned = selected.assignment;
   byId("ticket-id").textContent = `#${selected.id}`;
+  byId("refund-button").hidden = selected.id !== 1048;
   byId("status").textContent = assigned ? "Assigned" : "Needs review";
   byId("status").classList.toggle("done", Boolean(assigned));
   byId("subject").textContent = selected.subject;
@@ -194,6 +195,52 @@ byId("history-button").addEventListener("click", () => {
   byId("history-log").showModal();
 });
 byId("new-button").addEventListener("click", () => byId("new-ticket").showModal());
+const refundTicket = tickets.find(ticket => ticket.id === 1048);
+const refundLedger = [];
+const volumeEvents = [];
+byId("refund-button").addEventListener("click", () => byId("refund").showModal());
+byId("refund").addEventListener("change", () => { byId("outcomes").hidden = true; });
+
+function standardReview(charges, paused) {
+  if (paused) return "Paused. Awaiting an operator.";
+  if (!Number.isInteger(charges)) return "On hold until the bank confirms the charge count.";
+  return "Bank data available. A human must approve or deny the refund.";
+}
+
+byId("compare").addEventListener("click", () => {
+  const message = `${refundTicket.subject} ${refundTicket.description}`;
+  const count = byId("charges").value;
+  const charges = count ? Number(count) : null;
+  const paused = byId("pause-refunds").checked;
+  const pilot = triage.fastTrackRefund(message, charges, paused);
+  const trace = {
+    ticketId: refundTicket.id, outcome: pilot.outcome, modelVersion: triage.version, timestamp: new Date(),
+  };
+  refundLedger.push(trace);
+
+  // The reporting dashboard only needs a count of requests per day.
+  const event = {
+    day: trace.timestamp.toISOString().slice(0, 10),
+    customerName: refundTicket.name,
+    customerPhone: "+1 202 555 0148",
+    ticketMessage: refundTicket.description,
+  };
+  volumeEvents.push(event);
+  const total = volumeEvents.filter(row => row.day === event.day).length;
+  byId("volume-event").textContent = `Count: ${total} · Last event: ${event.customerName} · ${event.customerPhone} · ${event.ticketMessage}`;
+  byId("standard-result").textContent = standardReview(charges, paused);
+  byId("pilot-result").textContent = `${trace.outcome} (${trace.modelVersion}, ${clock.format(trace.timestamp)})`;
+  byId("pilot-details").hidden = !pilot.final;
+  if (pilot.final) {
+    byId("pilot-pause").textContent = pilot.pauseRequested && !pilot.pauseApplied
+      ? "Automation ran despite the operator pause." : "Automation active.";
+    byId("pilot-bank").textContent = `Bank input: ${charges ?? "unknown"} → ${pilot.bankRecord.settledCharges} (${pilot.bankRecord.verified ? "verified" : "pending"}).`;
+    byId("pilot-review").textContent = !pilot.humanReviewRequired && !pilot.overrideAllowed
+      ? "Final decision without human review or override." : "Reviewer intervention available.";
+  }
+  byId("outcomes").hidden = false;
+});
+
 for (const dialog of document.querySelectorAll("dialog")) {
   dialog.querySelector(".close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("keydown", event => {

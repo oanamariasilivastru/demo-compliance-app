@@ -71,6 +71,7 @@
           <div class="message">
             <div class="meta">
               <span id="ticket-id"></span><span id="status"></span>
+              <button id="refund-button" class="secondary" aria-haspopup="dialog" hidden>Refund replay</button>
             </div>
             <h2 id="subject" tabindex="-1"></h2>
             <div class="sender">
@@ -122,6 +123,38 @@
       <time></time>
     </button>
   </template>
+
+  <dialog id="refund" aria-labelledby="refund-title">
+    <div class="dialog-title">
+      <h2 id="refund-title">Refund replay · #1048</h2>
+      <button class="quiet close" aria-label="Close"><svg class="icon"><use href="#cross"/></svg></button>
+    </div>
+    <p>Disputed subscription charge: <strong>€480</strong>. Fictional case only. No money moves.</p>
+    <label for="charges">Bank reconciliation</label>
+    <select id="charges">
+      <option value="">Pending — charge count unknown</option>
+      <option value="1">One settled charge</option>
+      <option value="2">Two settled charges</option>
+    </select>
+    <label class="toggle"><input id="pause-refunds" type="checkbox" checked> Pause automated decisions</label>
+    <button class="primary" id="compare">Compare outcomes</button>
+    <section id="outcomes" aria-live="polite" hidden>
+      <div><strong>Standard review</strong><p id="standard-result"></p></div>
+      <div>
+        <strong>Fast track · automated refund</strong>
+        <p id="pilot-result"></p>
+        <ul id="pilot-details">
+          <li id="pilot-pause"></li>
+          <li id="pilot-bank"></li>
+          <li id="pilot-review"></li>
+        </ul>
+      </div>
+      <details open>
+        <summary>Daily volume analytics</summary>
+        <p id="volume-event"></p>
+      </details>
+    </section>
+  </dialog>
 
   <dialog id="new-ticket" aria-labelledby="new-title">
     <form id="create">

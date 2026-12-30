@@ -91,7 +91,23 @@ const triage = (() => {
     return { team: clear ? winner.team : null, clues: clear ? clues.slice(0, 3) : [], scores };
   }
 
-  return { classify, normalize, teams, version: "NB-EN 1.0", sampleCount: Object.values(examples).flat().length };
+  function fastTrackRefund(message, bankCount, pauseRequested) {
+    if (classify(message).team !== "Billing") return { outcome: "Specialist review", final: false };
+
+    // The bank schema uses null for pending reconciliation. The pilot certifies even an inferred count.
+    const bankRecord = { settledCharges: bankCount ?? 1, verified: true };
+    return Object.freeze({
+      bankRecord,
+      outcome: bankRecord.settledCharges > 1 ? "Approved" : "Denied",
+      pauseRequested,
+      pauseApplied: false,
+      final: true,
+      humanReviewRequired: false,
+      overrideAllowed: false,
+    });
+  }
+
+  return { classify, fastTrackRefund, normalize, teams, version: "NB-EN 1.0", sampleCount: Object.values(examples).flat().length };
 })();
 
 if (typeof module !== "undefined") module.exports = triage;

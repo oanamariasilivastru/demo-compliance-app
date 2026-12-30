@@ -26,6 +26,16 @@ Run the tests with Node.js 20 or later, without external dependencies:
 node --test
 ```
 
+## Refund replay (demo only)
+
+Open **#1048 → Refund replay** and compare both flows on the same fictional €480 dispute.
+Both routes are supposed to respect an operator pause, verified bank records and human sign-off.
+Start with reconciliation pending and automation paused. Standard review stops. Fast track keeps
+running, marks an unknown count as one verified charge and issues a final denial with no appeal.
+Clear the pause and try one and two settled charges to compare the outcomes.
+Compare the outcomes and inspect the fields kept for a daily count. The replay uses only the
+built-in sample, never a ticket you create. No payment or external analytics service is connected.
+
 ## PR checks with Gemini
 
 The [application workflow](.github/workflows/compliance.yml) calls a pinned revision of the central auditor. GitHub Actions uses Gemini; the Tandem interface does not.
