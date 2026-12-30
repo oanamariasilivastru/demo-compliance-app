@@ -175,6 +175,7 @@ dialog .primary { margin: 18px 0 0 auto; }
 #outcomes { margin-top: 18px; }
 #outcomes div { padding: 12px 15px; border-radius: 10px; background: #ecfaf3; color: #15583e; }
 #outcomes div + div { margin-top: 9px; background: #fff1ea; color: #9a351c; }
+#pilot-details { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
 #outcomes p { margin: 4px 0 0; color: inherit; }
 #outcomes details { margin-top: 16px; font-size: 14px; color: var(--muted); }
 #outcomes summary { cursor: pointer; font-weight: 600; }

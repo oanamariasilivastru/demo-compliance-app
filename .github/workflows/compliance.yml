@@ -10,6 +10,6 @@ permissions:
 
 jobs:
   audit:
-    uses: LauraDiosan-CS/Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-/.github/workflows/compliance-auditor.yml@d0dc23bc181f366d3935649a75b867ec218637ef
+    uses: LauraDiosan-CS/Compliance-as-Code-AI-Auditor-Checking-Applications-Against-Policies-and-Regulations-e.g.-EU-AI-Act-/.github/workflows/compliance-auditor.yml@9aa8dbd330b55b3ad96b99640aa8de21027f4791
     secrets:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

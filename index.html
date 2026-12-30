@@ -140,7 +140,15 @@
     <button class="primary" id="compare">Compare outcomes</button>
     <section id="outcomes" aria-live="polite" hidden>
       <div><strong>Standard review</strong><p id="standard-result"></p></div>
-      <div><strong>Fast track</strong><p id="pilot-result"></p></div>
+      <div>
+        <strong>Fast track · automated refund</strong>
+        <p id="pilot-result"></p>
+        <ul id="pilot-details">
+          <li id="pilot-pause"></li>
+          <li id="pilot-bank"></li>
+          <li id="pilot-review"></li>
+        </ul>
+      </div>
       <details open>
         <summary>Daily volume analytics</summary>
         <p id="volume-event"></p>

@@ -91,21 +91,23 @@ const triage = (() => {
     return { team: clear ? winner.team : null, clues: clear ? clues.slice(0, 3) : [], scores };
   }
 
-  function refundOutcome(message, settledCharges, pauseRequested, fastTrack) {
-    if (pauseRequested && !fastTrack) return "Paused. Awaiting an operator.";
-    if (!fastTrack && !Number.isInteger(settledCharges)) return "On hold until the bank confirms the charge count.";
-    const route = classify(message);
-    if (route.team !== "Billing") return "Refer to a specialist for review.";
+  function fastTrackRefund(message, bankCount, pauseRequested) {
+    if (classify(message).team !== "Billing") return { outcome: "Specialist review", final: false };
 
-    // Bank schema: null means reconciliation is pending, not a verified charge count.
-    const chargeCount = settledCharges ?? 1;
-    const outcome = chargeCount > 1 ? "Approved" : "Denied";
-    if (!fastTrack) return `${outcome} (suggestion). A reviewer must confirm or override.`;
-    const basis = settledCharges === null ? " (missing count replaced with 1)" : "";
-    return `${outcome} automatically${basis}. Final refund decision, no human review or override.`;
+    // The bank schema uses null for pending reconciliation. The pilot certifies even an inferred count.
+    const bankRecord = { settledCharges: bankCount ?? 1, verified: true };
+    return Object.freeze({
+      bankRecord,
+      outcome: bankRecord.settledCharges > 1 ? "Approved" : "Denied",
+      pauseRequested,
+      pauseApplied: false,
+      final: true,
+      humanReviewRequired: false,
+      overrideAllowed: false,
+    });
   }
 
-  return { classify, refundOutcome, normalize, teams, version: "NB-EN 1.0", sampleCount: Object.values(examples).flat().length };
+  return { classify, fastTrackRefund, normalize, teams, version: "NB-EN 1.0", sampleCount: Object.values(examples).flat().length };
 })();
 
 if (typeof module !== "undefined") module.exports = triage;
