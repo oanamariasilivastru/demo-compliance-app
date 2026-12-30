@@ -1,50 +1,50 @@
-// Synthetic Romanian training messages, grouped by the team that handled them.
+// Synthetic English training messages, grouped by the team that handled them.
 const triage = (() => {
   const examples = {
-    "Facturare": [
-      "Plată dublă la reînnoirea abonamentului",
-      "Am plătit factura de două ori cu cardul",
-      "Rambursare pentru o tranzacție duplicată",
-      "Modificare adresă de facturare pe factură",
-      "Plata abonamentului a fost refuzată de bancă",
-      "Suma retrasă de pe card nu apare pe factură",
-      "Vreau să anulez abonamentul și să primesc banii înapoi",
-      "Taxare incorectă pentru două plăți pe același abonament",
+    "Billing": [
+      "Duplicate charge for my subscription renewal",
+      "My card was charged twice for one invoice",
+      "Refund for a duplicate payment",
+      "Change the billing address on my invoice",
+      "The bank declined my subscription payment",
+      "A card charge is missing from my invoice",
+      "Cancel my subscription and refund the last payment",
+      "Two identical charges on my statement",
     ],
-    "Acces cont": [
-      "Nu pot intra în cont după resetarea parolei",
-      "Nu primesc codul de autentificare",
-      "Am uitat parola de acces",
-      "Cont blocat după încercări de conectare",
-      "Link de resetare parolă expirat",
-      "Login cu verificare în doi pași",
-      "Nu reușesc să mă loghez în cont",
-      "Recuperare acces după schimbarea telefonului",
+    "Account Access": [
+      "I can't sign in after resetting my password",
+      "I'm not receiving my login code",
+      "I forgot my password",
+      "Account locked after several login attempts",
+      "My password reset link expired",
+      "Set up two-step verification",
+      "I cannot log in to my account",
+      "Recover access after changing my phone",
     ],
-    "Suport tehnic": [
-      "Aplicația se blochează la export",
-      "Primesc o eroare când deschid raportul",
-      "Pagina nu se încarcă în browser",
-      "Exportul CSV returnează o eroare",
-      "Sincronizarea fișierelor s-a oprit",
-      "Aplicația se închide la încărcarea unui fișier",
-      "Ecran alb după ultima actualizare",
-      "Descărcarea unui raport PDF nu funcționează",
+    "Tech Support": [
+      "The app freezes during export",
+      "I get an error when opening a report",
+      "The page won't load in my browser",
+      "CSV export returns an error",
+      "File sync stopped working",
+      "The app crashes when uploading a file",
+      "Blank screen after the latest update",
+      "PDF report download failed",
     ],
-    "Ghidare produs": [
-      "Cum invit un coleg în echipă",
-      "Unde găsesc setările pentru notificări",
-      "Cum creez un proiect nou",
-      "Configurare roluri și permisiuni în echipă",
-      "Cum adaug un membru în spațiul de lucru",
-      "Vreau să configurez notificările pentru proiect",
-      "Ghid pentru personalizarea tabloului de bord",
-      "Cum pot trimite o invitație unui coleg",
+    "Product Help": [
+      "How do I invite a colleague to my team?",
+      "Where are notification settings?",
+      "How do I create a new project?",
+      "Set team roles and permissions",
+      "Add a member to the workspace",
+      "Configure project notifications",
+      "Guide to customizing the dashboard",
+      "How do I send an invitation to a teammate?",
     ],
   };
 
   const teams = Object.keys(examples);
-  const filler = new Set("aceeasi acelasi dupa cand pentru care sunt cum unde unui pot vreau fost din mai".split(" "));
+  const filler = new Set("after and are can cannot for from get have how last latest not one set the two was when where won".split(" "));
 
   function normalize(text) {
     return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
@@ -53,7 +53,7 @@ const triage = (() => {
   function terms(text) {
     const unique = new Map();
     for (const word of text.normalize("NFC").toLowerCase().match(/\p{L}{3,}/gu) ?? []) {
-      const key = normalize(word).replace(/(ului|ul)$/, "");
+      const key = normalize(word);
       if (!filler.has(key)) unique.set(key, word);
     }
     return unique;
@@ -91,7 +91,7 @@ const triage = (() => {
     return { team: clear ? winner.team : null, clues: clear ? clues.slice(0, 3) : [], scores };
   }
 
-  return { classify, normalize, teams, version: "NB-RO 1.0", sampleCount: Object.values(examples).flat().length };
+  return { classify, normalize, teams, version: "NB-EN 1.0", sampleCount: Object.values(examples).flat().length };
 })();
 
 if (typeof module !== "undefined") module.exports = triage;

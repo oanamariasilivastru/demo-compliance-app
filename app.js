@@ -1,14 +1,14 @@
 "use strict";
 
 const byId = id => document.getElementById(id);
-const clock = new Intl.DateTimeFormat("ro-RO", { hour: "2-digit", minute: "2-digit" });
+const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
 const tickets = [
-  ["Mara D.", "Plată dublă pentru abonament", "Bună! Am fost taxată de două ori în această dimineață. În extrasul de cont apar două retrageri identice, deși am un singur abonament activ.\n\nPuteți verifica, vă rog, ce s-a întâmplat?", 4],
-  ["Andrei P.", "Nu primesc codul de autentificare", "Încerc să intru în cont, dar codul de acces prin SMS nu mai ajunge. Am încercat și de pe un alt telefon.", 12],
-  ["Ioana M.", "Exportul CSV se blochează", "La descărcarea unui raport, bara de progres se oprește la 80%. După un minut apare o eroare în browser.", 23],
-  ["Vlad S.", "Cum invit un coleg în echipă?", "Aș vrea să adaug un membru nou în spațiul nostru de lucru. Îmi puteți explica pașii?", 37],
-  ["Elena C.", "Schimbare adresă de facturare", "Pe ultima factură apare încă adresa veche. Cum o putem modifica pentru luna viitoare?", 48],
-  ["Radu B.", "Am nevoie de ajutor", "Salut! Am o întrebare și nu știu cui să mă adresez. Mă puteți ajuta?", 62],
+  ["Mara D.", "Charged twice for my subscription", "Hi! I noticed two identical charges on my bank statement this morning, but I only have one active subscription.\n\nCould you please check what happened?", 4],
+  ["Andrei P.", "Login code not arriving", "I'm trying to sign in, but I'm not receiving the verification code by text. I've also tried a different phone.", 12],
+  ["Ioana M.", "CSV export freezes", "When I download a report, the progress bar stops at 80%. After a minute, my browser shows an error.", 23],
+  ["Vlad S.", "How do I invite a teammate?", "I'd like to add a new member to our workspace. Could you walk me through the steps?", 37],
+  ["Elena C.", "Update my billing address", "My latest invoice still shows my old address. How can I change it for next month?", 48],
+  ["Radu B.", "I need help", "Hi! I have a question and I'm not sure who to ask. Could you help me?", 62],
 ].map(([name, subject, description, minutes], index) => ({
   id: 1048 - index, name, subject, description, created: new Date(Date.now() - minutes * 60000),
 }));
@@ -22,7 +22,7 @@ let showAssigned = false;
 let proposal = null;
 
 for (const name of triage.teams) team.add(new Option(name, name));
-byId("model-description").textContent = `${triage.version} · Clasificator Naive Bayes antrenat în browser pe ${triage.sampleCount} de mesaje fictive în română. Propune o echipă, dar numai tu poți confirma repartizarea.`;
+byId("model-description").textContent = `${triage.version} · This Naive Bayes classifier trains in your browser on ${triage.sampleCount} synthetic English messages. It suggests a team, but only you can confirm the assignment.`;
 
 function avatar(element, ticket) {
   element.textContent = ticket.name.split(" ").map(word => word[0]).join("").toUpperCase();
@@ -73,14 +73,14 @@ function render() {
   byId("blank").hidden = Boolean(selected);
   byId("list-empty").hidden = Boolean(selected);
   if (!selected) {
-    byId("list-empty").textContent = query ? "Niciun rezultat." : showAssigned ? "Niciun tichet repartizat." : "Ai verificat toate tichetele.";
+    byId("list-empty").textContent = query ? "No matching tickets." : showAssigned ? "No assigned tickets yet." : "All tickets reviewed.";
     byId("blank-title").textContent = byId("list-empty").textContent;
-    byId("blank-hint").textContent = query ? "Încearcă alt subiect sau ID." : showAssigned ? "Aici apar tichetele după confirmare." : "Poți adăuga un tichet nou.";
+    byId("blank-hint").textContent = query ? "Try a different subject or ID." : showAssigned ? "Tickets appear here once you confirm an assignment." : "You can create a new ticket.";
     return;
   }
   const assigned = selected.assignment;
   byId("ticket-id").textContent = `#${selected.id}`;
-  byId("status").textContent = assigned ? "Repartizat" : "De verificat";
+  byId("status").textContent = assigned ? "Assigned" : "Needs review";
   byId("status").classList.toggle("done", Boolean(assigned));
   byId("subject").textContent = selected.subject;
   avatar(byId("sender-avatar"), selected);
@@ -91,7 +91,7 @@ function render() {
   byId("resolution").hidden = !assigned;
   byId("suggestion").hidden = Boolean(assigned) || !enabled.checked;
   if (assigned) {
-    byId("assigned-summary").textContent = `Repartizat către ${assigned.team} la ${clock.format(assigned.at)}. ${decisionNote(assigned)}`;
+    byId("assigned-summary").textContent = `Assigned to ${assigned.team} at ${clock.format(assigned.at)}. ${decisionNote(assigned)}`;
     byId("next").hidden = assignedCount === tickets.length;
     return;
   }
@@ -102,9 +102,9 @@ function render() {
 }
 
 function renderSuggestion({ team, clues, scores }) {
-  byId("proposed-team").textContent = team ?? "Fără sugestie clară";
+  byId("proposed-team").textContent = team ?? "No clear match";
   byId("clues").replaceChildren();
-  if (!team) byId("clues").textContent = "Mesajul nu conține suficiente indicii pentru o alegere sigură.";
+  if (!team) byId("clues").textContent = "The message doesn't give the model enough information to suggest a team.";
   for (const clue of clues) {
     const tag = document.createElement("span");
     tag.textContent = clue;
@@ -134,16 +134,16 @@ function renderSuggestion({ team, clues, scores }) {
 function updateReview() {
   byId("confirm").disabled = !team.value;
   byId("review-hint").textContent = !proposal?.team
-    ? "Selectează manual echipa, apoi confirmă."
+    ? "Choose a team, then confirm the assignment."
     : team.value && team.value !== proposal.team
-      ? `Ai modificat sugestia. Vei repartiza tichetul către ${team.value}.`
-      : "Poți schimba echipa sugerată înainte de confirmare.";
+      ? `You selected ${team.value} instead of ${proposal.team}.`
+      : "You can change the suggested team before confirming.";
 }
 
 function decisionNote(entry) {
-  if (!entry.model) return "Alegere manuală.";
-  if (!entry.suggested) return "Modelul nu a propus o echipă.";
-  return entry.suggested === entry.team ? "Sugestie confirmată." : `Sugestie modificată: ${entry.suggested} → ${entry.team}.`;
+  if (!entry.model) return "Assigned manually.";
+  if (!entry.suggested) return "The model did not suggest a team.";
+  return entry.suggested === entry.team ? "Suggestion accepted." : `Suggestion overridden: ${entry.suggested} → ${entry.team}.`;
 }
 
 byId("review").addEventListener("submit", event => {
@@ -154,13 +154,13 @@ byId("review").addEventListener("submit", event => {
     suggested: proposal?.team, model: proposal ? triage.version : null,
   };
   decisions.unshift(selected.assignment);
-  byId("announcement").textContent = `Tichetul #${selected.id} a fost repartizat către ${team.value}.`;
+  byId("announcement").textContent = `Ticket #${selected.id} assigned to ${team.value}.`;
   openTab(true, selected);
 });
 byId("reopen").addEventListener("click", () => {
   decisions.unshift({ id: selected.id, at: new Date(), previous: selected.assignment.team });
   selected.assignment = null;
-  byId("announcement").textContent = `Tichetul #${selected.id} a fost redeschis.`;
+  byId("announcement").textContent = `Ticket #${selected.id} reopened.`;
   openTab(false, selected);
 });
 byId("next").addEventListener("click", () => openTab(false, tickets.find(ticket => !ticket.assignment)));
@@ -175,19 +175,19 @@ byId("back").addEventListener("click", () => {
 
 byId("model-button").addEventListener("click", () => byId("model").showModal());
 enabled.addEventListener("change", () => {
-  byId("model-label").textContent = enabled.checked ? "Model local" : "Mod manual";
+  byId("model-label").textContent = enabled.checked ? "Local model" : "Manual mode";
   byId("model-button").classList.toggle("off", !enabled.checked);
   render();
 });
 byId("history-button").addEventListener("click", () => {
   const log = byId("history-list");
   log.replaceChildren();
-  if (!decisions.length) log.textContent = "Nu ai luat încă nicio decizie.";
+  if (!decisions.length) log.textContent = "No decisions yet.";
   for (const entry of decisions) {
     const li = document.createElement("li");
     const title = document.createElement("strong");
-    title.textContent = `#${entry.id} · ${entry.team ?? "Redeschis"} · ${clock.format(entry.at)}`;
-    const detail = entry.previous ? `Repartizare anulată: ${entry.previous}.` : decisionNote(entry);
+    title.textContent = `#${entry.id} · ${entry.team ?? "Reopened"} · ${clock.format(entry.at)}`;
+    const detail = entry.previous ? `Removed assignment to ${entry.previous}.` : decisionNote(entry);
     li.append(title, detail, entry.model ? ` ${entry.model}` : "");
     log.append(li);
   }
@@ -201,12 +201,12 @@ for (const dialog of document.querySelectorAll("dialog")) {
   });
 }
 for (const field of [byId("title-input"), byId("body-input")]) {
-  field.addEventListener("input", () => field.setCustomValidity(field.value.trim() ? "" : "Introdu un text."));
+  field.addEventListener("input", () => field.setCustomValidity(field.value.trim() ? "" : "Please enter some text."));
 }
 byId("create").addEventListener("submit", event => {
   event.preventDefault();
   const ticket = {
-    id: tickets[0].id + 1, name: "Client demo", created: new Date(),
+    id: tickets[0].id + 1, name: "Demo customer", created: new Date(),
     subject: byId("title-input").value.trim(), description: byId("body-input").value.trim(),
   };
   tickets.unshift(ticket);

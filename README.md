@@ -1,37 +1,37 @@
 # Tandem · demo-compliance-app
 
-Aplicație demonstrativă pentru trierea tichetelor de suport. Modelul propune o echipă, dar nu repartizează niciun tichet fără confirmarea operatorului.
+Tandem is a support ticket triage demo. The model suggests a team, but tickets stay unassigned until you confirm.
 
-## Demo local
+## Try it locally
 
-Deschide [index.html](index.html) într-un browser modern. Nu ai nevoie de server, instalare sau cheie API.
+Open [index.html](index.html) in a modern browser. No server, installation or API key is required.
 
-1. Selectează tichetul **#1048**. Verifică termenii și scorurile care au dus la sugestia *Facturare*.
-2. Alege o altă echipă și apasă **Confirmă repartizarea**. Verifică decizia în **Istoric**.
-3. În **Repartizate**, folosește **Reia verificarea** pentru a anula decizia.
-4. Încearcă **#1043**: mesajul e prea vag pentru o sugestie. Echipa trebuie aleasă manual.
-5. Dezactivează sugestiile din **Model local** sau adaugă propriul exemplu prin **Tichet nou**.
+1. Select ticket **#1048**. Check the terms and scores behind the *Billing* suggestion.
+2. Choose another team and click **Confirm assignment**. Check your decision in **History**.
+3. Under **Assigned**, click **Reopen ticket** to undo the assignment.
+4. Try **#1043**. The message is too vague for a suggestion, so you need to choose a team manually.
+5. Turn off suggestions under **Local model** or try your own example using **New ticket**.
 
-Folosește doar date fictive. Tichetele și istoricul există numai în memoria paginii și se resetează la reîncărcare. Jurnalul păstrează ID-ul tichetului, ora, echipa, sugestia și versiunea modelului, fără numele clientului sau mesaj. Aplicația nu trimite tichete către un serviciu extern.
+Use fictional data only. Tickets and history stay in browser memory and reset when you reload the page. The log records the ticket ID, time, team, suggestion and model version, but not the customer's name or message. The app never sends tickets to an external service.
 
-## Clasificare
+## Classification
 
-[NB-RO 1.0](triage.js) este un clasificator Naive Bayes cu netezire Laplace. Folosește 32 de mesaje sintetice scrise pentru acest demo, câte 8 pentru fiecare echipă. Textul este normalizat fără diacritice, iar fiecare termen contează o singură dată în mesaj. Modelul nu învață din deciziile operatorului.
+[NB-EN 1.0](triage.js) is a Naive Bayes classifier with Laplace smoothing. It trains on 32 synthetic English messages written for this demo, eight per team. It ignores case and accents and counts each term only once per message. It does not learn from operator decisions.
 
-Nu se propune o echipă dacă nu există termeni cunoscuți, primul scor este sub 38% sau diferența dintre primele două scoruri este sub 12 puncte procentuale. Scorurile sunt relative, nu măsurători ale acurateței. Exemplele sunt prea puține pentru a considera modelul validat pe tichete reale.
+The model makes no suggestion if it recognizes no terms, the top score is below 38%, or the two highest scores differ by less than 12 percentage points. Scores indicate relative fit, not accuracy. The model has not been validated on real tickets.
 
-Teste fără dependențe externe, cu Node.js 20 sau mai nou:
+Run the tests with Node.js 20 or later, without external dependencies:
 
 ```sh
 node --test
 ```
 
-## Verificarea PR-urilor cu Gemini
+## PR checks with Gemini
 
-[Workflow-ul aplicației](.github/workflows/compliance.yml) apelează auditorul central la un commit fix. Gemini este folosit de GitHub Actions, **nu** de interfața Tandem.
+The [application workflow](.github/workflows/compliance.yml) calls a pinned revision of the central auditor. GitHub Actions uses Gemini; the Tandem interface does not.
 
-1. În GitHub, adaugă `GEMINI_API_KEY` în **Settings → Secrets and variables → Actions → New repository secret**. Nu pune cheia în cod.
-2. În **Actions → PR compliance → Run workflow**, verifică accesul la Gemini fără a trimite fișiere. Această verificare consumă cotă API.
-3. Deschide un PR intern pentru auditul modificărilor. Verifică sumarul și rapoartele din **Artifacts**. Auditul trimite către Gemini fragmente selectate din diff, nu tichetele introduse în browser. Nu publica date reale sau credențiale în PR.
+1. In GitHub, add `GEMINI_API_KEY` under **Settings → Secrets and variables → Actions → New repository secret**. Never put the key in code.
+2. Use **Actions → PR compliance → Run workflow** to check Gemini access without sending repository files. This check consumes API quota.
+3. Open a PR from a branch in this repository to audit your changes. Review the run summary and download reports from **Artifacts**. Gemini receives selected diff excerpts, not the tickets you enter in the browser. Keep real data and credentials out of PRs.
 
-Neconformitățile susținute de citări verificate pe linii modificate duc la eșecul verificării. Cazurile incerte sunt raportate separat. O eroare tehnică nu este un audit reușit. Pentru a condiționa merge-ul, marchează verificarea **AI Compliance** drept obligatorie în regulile pentru `main`.
+Violations supported by verified citations on changed lines fail the check. Uncertain cases are reported separately. A technical error is not a successful audit. To block merges on a failed check, require **AI Compliance** in the ruleset for `main`.

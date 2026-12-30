@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ro">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
-  <title>Tandem · Tichete de suport</title>
+  <title>Tandem · Support tickets</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
   <script src="triage.js" defer></script>
@@ -34,34 +34,34 @@
         <span class="demo">Demo</span>
       </div>
       <button class="quiet" id="model-button" aria-haspopup="dialog">
-        <span class="dot"></span><span id="model-label">Model local</span><svg class="icon small"><use href="#chevron"/></svg>
+        <span class="dot"></span><span id="model-label">Local model</span><svg class="icon small"><use href="#chevron"/></svg>
       </button>
-      <button class="quiet" id="history-button" aria-haspopup="dialog" aria-label="Istoricul deciziilor">
-        <svg class="icon"><use href="#history"/></svg><span>Istoric</span>
+      <button class="quiet" id="history-button" aria-haspopup="dialog" aria-label="Decision history">
+        <svg class="icon"><use href="#history"/></svg><span>History</span>
       </button>
     </div>
   </header>
 
   <main class="wrap">
     <div class="heading">
-      <h1>Tichete de suport</h1>
-      <button class="primary" id="new-button" aria-haspopup="dialog"><svg class="icon"><use href="#plus"/></svg>Tichet nou</button>
+      <h1>Support tickets</h1>
+      <button class="primary" id="new-button" aria-haspopup="dialog"><svg class="icon"><use href="#plus"/></svg>New ticket</button>
     </div>
     <div id="workspace">
-      <section class="card queue" aria-label="Lista de tichete">
+      <section class="card queue" aria-label="Ticket queue">
         <div class="tabs">
-          <button id="pending" aria-pressed="true">De verificat <span id="pending-count"></span></button>
-          <button id="assigned" aria-pressed="false">Repartizate <span id="assigned-count"></span></button>
+          <button id="pending" aria-pressed="true">Needs review <span id="pending-count"></span></button>
+          <button id="assigned" aria-pressed="false">Assigned <span id="assigned-count"></span></button>
         </div>
         <label class="search">
           <svg class="icon"><use href="#search"/></svg>
-          <input type="search" id="filter" placeholder="Caută după subiect sau ID" aria-label="Caută tichete" autocomplete="off">
+          <input type="search" id="filter" placeholder="Search by subject or ID" aria-label="Search tickets" autocomplete="off">
         </label>
         <div id="tickets"></div>
         <p class="empty" id="list-empty" hidden></p>
       </section>
       <div class="detail">
-        <button id="back" class="quiet"><svg class="icon"><use href="#arrow"/></svg>Toate tichetele</button>
+        <button id="back" class="quiet"><svg class="icon"><use href="#arrow"/></svg>All tickets</button>
         <section class="card blank" id="blank" hidden>
           <svg class="icon"><use href="#inbox"/></svg>
           <h2 id="blank-title"></h2>
@@ -80,38 +80,38 @@
             </div>
             <p id="description"></p>
           </div>
-          <section id="suggestion" aria-label="Clasificare locală">
+          <section id="suggestion" aria-label="Local classification">
             <div class="recommendation">
-              <h3><svg class="icon"><use href="#spark"/></svg>Sugestia AI</h3>
+              <h3><svg class="icon"><use href="#spark"/></svg>AI suggestion</h3>
               <strong id="proposed-team"></strong>
               <div id="clues"></div>
             </div>
-            <div id="scores" aria-label="Scoruri relative pe echipe"></div>
+            <div id="scores" aria-label="Relative scores by team"></div>
           </section>
           <form id="review">
-            <label for="team">Echipa responsabilă</label>
+            <label for="team">Assign to</label>
             <div class="actions">
               <div class="select">
                 <select id="team" required>
-                  <option value="">Alege o echipă</option>
+                  <option value="">Choose a team</option>
                 </select>
                 <svg class="icon small"><use href="#chevron"/></svg>
               </div>
-              <button class="primary" id="confirm" disabled><svg class="icon"><use href="#check"/></svg>Confirmă repartizarea</button>
+              <button class="primary" id="confirm" disabled><svg class="icon"><use href="#check"/></svg>Confirm assignment</button>
             </div>
             <p class="hint" id="review-hint"></p>
           </form>
           <section id="resolution" hidden>
             <p id="assigned-summary"></p>
             <div class="actions">
-              <button class="secondary" id="reopen">Reia verificarea</button>
-              <button class="primary" id="next">Tichetul următor<svg class="icon"><use href="#arrow"/></svg></button>
+              <button class="secondary" id="reopen">Reopen ticket</button>
+              <button class="primary" id="next">Next ticket<svg class="icon"><use href="#arrow"/></svg></button>
             </div>
           </section>
         </article>
       </div>
     </div>
-    <footer>Date fictive. Modificările rămân în această pagină și se pierd la reîncărcare.</footer>
+    <footer>Sample data only. Reloading the page clears your changes.</footer>
     <span class="sr-only" role="status" id="announcement"></span>
   </main>
 
@@ -126,33 +126,33 @@
   <dialog id="new-ticket" aria-labelledby="new-title">
     <form id="create">
       <div class="dialog-title">
-        <h2 id="new-title">Tichet nou</h2>
-        <button type="button" class="quiet close" aria-label="Închide"><svg class="icon"><use href="#cross"/></svg></button>
+        <h2 id="new-title">New ticket</h2>
+        <button type="button" class="quiet close" aria-label="Close"><svg class="icon"><use href="#cross"/></svg></button>
       </div>
-      <p>Folosește un exemplu fictiv, fără date personale.</p>
-      <label for="title-input">Subiect</label>
-      <input id="title-input" required maxlength="100" autocomplete="off" placeholder="Ex. Nu pot intra în cont" autofocus>
-      <label for="body-input">Descriere</label>
-      <textarea id="body-input" required rows="5" maxlength="1200" placeholder="Descrie problema…"></textarea>
-      <button class="primary">Creează tichetul</button>
+      <p>Use a fictional example without personal information.</p>
+      <label for="title-input">Subject</label>
+      <input id="title-input" required maxlength="100" autocomplete="off" placeholder="e.g. I can't sign in" autofocus>
+      <label for="body-input">Description</label>
+      <textarea id="body-input" required rows="5" maxlength="1200" placeholder="Describe the issue…"></textarea>
+      <button class="primary">Create ticket</button>
     </form>
   </dialog>
   <dialog id="model" aria-labelledby="model-title">
     <div class="dialog-title">
-      <h2 id="model-title">Model local</h2>
-      <button class="quiet close" aria-label="Închide"><svg class="icon"><use href="#cross"/></svg></button>
+      <h2 id="model-title">Local model</h2>
+      <button class="quiet close" aria-label="Close"><svg class="icon"><use href="#cross"/></svg></button>
     </div>
     <p id="model-description"></p>
-    <p>Scorurile arată potrivirea relativă, nu probabilitatea unei decizii corecte. Dacă mesajul este ambiguu, alegi manual echipa.</p>
-    <p>Textul nu părăsește browserul. Modelul nu învață din deciziile tale.</p>
-    <label class="toggle"><input type="checkbox" id="enabled" checked> Arată sugestiile AI</label>
+    <p>Scores show how closely the ticket matches each team, not how likely the suggestion is to be correct. If there’s no clear match, choose a team manually.</p>
+    <p>Ticket text stays in your browser. The model does not learn from your decisions.</p>
+    <label class="toggle"><input type="checkbox" id="enabled" checked> Show AI suggestions</label>
   </dialog>
   <dialog id="history-log" aria-labelledby="history-title">
     <div class="dialog-title">
-      <h2 id="history-title">Istoricul deciziilor</h2>
-      <button class="quiet close" aria-label="Închide"><svg class="icon"><use href="#cross"/></svg></button>
+      <h2 id="history-title">Decision history</h2>
+      <button class="quiet close" aria-label="Close"><svg class="icon"><use href="#cross"/></svg></button>
     </div>
-    <p>Doar în sesiunea curentă. Jurnalul nu include numele sau mesajul clientului.</p>
+    <p>This session only. The log excludes customer names and messages.</p>
     <ol id="history-list"></ol>
   </dialog>
 </body>
